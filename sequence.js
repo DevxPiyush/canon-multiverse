@@ -194,7 +194,7 @@ const sequence = (() => {
     get exploring(){return !growing && attack===null;},
     skipTree:finishTree,
     scroll(){
-      if(growing) return false;
+      if(growing) finishTree();
       if(attack!==null)return false;
       if(!counting) {
         counting=true;
