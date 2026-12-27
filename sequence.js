@@ -131,7 +131,7 @@ const sequence = (() => {
       ctx.fillRect(0,h-cut,w,cut);
     }
   }
-  // Slice the lettering into displaced scan lines, then let it settle.
+  // Slice the lettering into displaced scan lines, with recurring bursts on the final card.
   const plate=document.createElement("canvas");
   const ink=plate.getContext("2d");
   function warning(t,final=false) {
@@ -149,10 +149,16 @@ const sequence = (() => {
       screen.setAttribute("aria-label",final?"Doom has invaded the multiverse":"The multiverse is being invaded");
       screen.removeAttribute("aria-hidden");
     }
-    const force=still || t>=2?0:.012+.96*(1-unit(t/1.65))+.16*Math.pow(Math.max(0,Math.cos(t*2.6)),30);
+    const burst=Math.max(0,Math.cos(t*3.7+Math.sin(t*2)))**12;
+    const force=still?0:final ? .055+.32*burst+.55*(1-unit(t/1.4)):t>=2?0:.012+.96*(1-unit(t/1.65))+.16*Math.pow(Math.max(0,Math.cos(t*2.6)),30);
     for(let y=0;y<h;) {
       const height=Math.min(h-y,4+Math.floor(Math.random()*h*.042));
       const shift=(Math.random()-.5)*w*force*.35;
+      if(final && force && Math.random()<.32) {
+        ctx.globalAlpha=.38;
+        ctx.drawImage(plate,0,y,w,height,-shift*1.6+w*.008,y,w,height);
+        ctx.globalAlpha=1;
+      }
       ctx.drawImage(plate,0,y,w,height,shift,y,w,height);
       y+=height;
     }
@@ -195,8 +201,12 @@ const sequence = (() => {
         if(t<6.4) apparition(t-2.2);
         else {
           art.hidden=true;
-          endCard(t-6.4);
-          if(t>=8.4 || still) return;
+          const frame=Math.floor((t-6.4)*18);
+          if(frame!==endCard.frame) {
+            endCard.frame=frame;
+            endCard(t-6.4);
+          }
+          if(still) return;
         }
       }
     }
