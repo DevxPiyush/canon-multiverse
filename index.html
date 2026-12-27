@@ -14,9 +14,20 @@
             text-wrap:balance;
         }
         @media (prefers-reduced-motion: no-preference) {
-            #closing span {
-                animation: quoteFade 1.8s ease-out both, quoteGlitch 6s steps(1) 1.8s infinite;
+            #closing > span {
+                animation: quoteGlitch 6s steps(1) 1.28s infinite;
             }
+            #closing > span > span {
+                display:inline-block;
+                --delay:calc(var(--word) * 140ms);
+                animation: quoteFade 300ms ease-out var(--delay) both,
+                           wordGlitch 210ms steps(1) calc(var(--delay) + 60ms);
+            }
+        }
+        @keyframes wordGlitch {
+            0%, 60% {transform:translateX(-2px); text-shadow:3px 0 #39ff88aa}
+            22% {transform:translate(2px,1px); clip-path:inset(0 0 34% 0)}
+            40%, 78% {transform:none; text-shadow:none; clip-path:none}
         }
         @keyframes quoteFade {
             from {opacity:0}
@@ -268,7 +279,7 @@
 </div>
     </div>
     <canvas id="cinema" aria-hidden="true"></canvas>
-    <script src="sequence.js?v=ending-3"></script>
+    <script src="sequence.js?v=ending-4"></script>
     <script src="app.js?v=collision-1"></script>
 </body>
 </html>

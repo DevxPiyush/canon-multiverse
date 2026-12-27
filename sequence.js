@@ -191,7 +191,14 @@ const sequence = (() => {
     document.getElementById("sound").blur();
     setTimeout(()=>{
       const quote=document.createElement("span");
-      quote.textContent="God Emperor Doom will return in Secret Wars";
+      const words="God Emperor Doom will return in Secret Wars".split(" ");
+      words.forEach((word,index)=>{
+        const part=document.createElement("span");
+        part.style.setProperty("--word",index);
+        part.textContent=word;
+        if(index) quote.append(" ");
+        quote.append(part);
+      });
       closing.append(quote);
     },1000);
   }
