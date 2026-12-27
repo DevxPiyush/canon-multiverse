@@ -41,25 +41,30 @@
         #cinema {z-index:3; cursor:default}
         #apparition {
             z-index:2;
-            background:radial-gradient(ellipse,#30000615, #14000540 60%,#000b 100%);
+            background:radial-gradient(ellipse,#043c1a, #001108 52%,#000 85%);
         }
         #apparition .doom {
             position:absolute; left:50%; top:50%;
             width:min(92vw,119vh);
             transform:translate(-50%,-50%);
-            filter:drop-shadow(0 0 15px #bc001888);
+            filter:drop-shadow(0 0 14px #00ff6555);
         }
         #apparition::after {
             content:""; position:absolute; inset:0;
-            background:repeating-linear-gradient(transparent 0 2px,#16000340 2px 4px);
+            background:repeating-linear-gradient(transparent 0 2px,#00170860 2px 4px);
         }
         .invaded #scene.fallback {filter:grayscale(1) sepia(1) hue-rotate(315deg) saturate(6)}
-        .revealed #cinema {z-index:1}
+        #apparition .doom i {
+            filter:grayscale(1) sepia(1) saturate(5) hue-rotate(82deg) contrast(1.25);
+        }
+        #apparition .doom i.torn {
+            filter:brightness(1.7) drop-shadow(-1.4vw 0 #00ff66aa) drop-shadow(.7vw 0 #00ffc855);
+        }
         .revealed #apparition {overflow:hidden}
         #apparition .doom::before, #apparition .doom::after {
             content:""; position:absolute; z-index:1; top:32%; left:34%;
-            width:5.7%; height:1.6%; background:linear-gradient(90deg,#de0010,#fff5dc,#ff1010);
-            transform:rotate(14deg); box-shadow:0 0 .7vmin red,0 0 2vmin .5vmin #ed0015;
+            width:5.7%; height:1.6%; background:linear-gradient(90deg,#00ff66,#fff,#00ff66);
+            transform:rotate(14deg); box-shadow:0 0 .7vmin #00ff55,0 0 2vmin .5vmin #00ef45;
         }
         #apparition .doom::after {left:46.6%; transform:rotate(-14deg)}
     </style>
@@ -233,7 +238,7 @@
 </div>
     </div>
     <canvas id="cinema" aria-hidden="true"></canvas>
-    <script src="sequence.js?v=invasion-3"></script>
+    <script src="sequence.js?v=invasion-4"></script>
     <script src="app.js?v=invasion-2"></script>
 </body>
 </html>

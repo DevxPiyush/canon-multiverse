@@ -103,58 +103,71 @@ const sequence = (() => {
     art.hidden=false;
     const progress=unit(t/3.2);
     const zoom=still?1:.84+.20*(1-Math.cos(progress*Math.PI))/2;
-    const force=still?0:(.06+.94*progress**2)*(1-unit((t-3.65)/.35));
-    art.style.opacity=.18+.82*unit(t/2.65);
-    figure.style.transform="translate(-50%,-50%) scale("+zoom+")";
-    screen.style.transform="scale("+(zoom/.84)+")";
-    screen.style.opacity=.92-.28*progress;
-    const frame=Math.floor(Math.min(t,4)*18);
+    const frame=Math.floor(t*24);
     if(frame===apparition.frame) return;
     apparition.frame=frame;
-    const offset=(Math.random()-.5)*force*5;
-    let dx=0;
-    for(let i=0;i<rows.length;i++){
-      if(i%5===0) dx=Math.random()<.38 ? (Math.random()-.5)*force*22 : offset;
-      rows[i].style.translate=(dx+(Math.random()-.5)*force*2)+"% 0";
+    const burst=frame%13<4 || t>3.55;
+    const force=still?0:burst?1:.38+.34*progress;
+    figure.style.transform="translate(-50%,-50%) scale("+zoom+")";
+    ctx.clearRect(0,0,w,h);
+    // Tear bands of the actual portrait independently of the CRT noise.
+    for(let i=0;i<rows.length;) {
+      const end=Math.min(rows.length,i+1+Math.floor(Math.random()*7));
+      const torn=Math.random()<force*.58;
+      const dx=(Math.random()-.5)*force*(torn?32:2.5);
+      for(;i<end;i++) {
+        rows[i].style.translate=dx+"% 0";
+        rows[i].classList.toggle("torn",torn);
+      }
+    }
+    for(let i=0;i<95*force;i++){
+      ctx.fillStyle=i%4?"#06ff652e":"#000b";
+      ctx.fillRect(Math.random()*w,Math.random()*h,Math.random()*w*.42,1+Math.random()**5*h*.024);
+    }
+    if(!still && t>3.9) {
+      const cut=h*.5*unit((t-3.9)/.3);
+      ctx.fillStyle="#000";
+      ctx.fillRect(0,0,w,cut);
+      ctx.fillRect(0,h-cut,w,cut);
     }
   }
   // Slice the lettering into displaced scan lines, then let it settle.
   const plate=document.createElement("canvas");
   const ink=plate.getContext("2d");
-  function warning(t) {
-    if(plate.width!==w || plate.height!==h || !warning.ready) {
-      warning.ready=true;
+  function warning(t,final=false) {
+    if(plate.width!==w || plate.height!==h || warning.final!==final) {
+      warning.final=final;
       plate.width=w;plate.height=h;
       ink.textAlign="center";ink.textBaseline="middle";
       const size=Math.min(w*.058,h*.115);
       ink.font="900 "+size+"px monospace";
-      ink.fillStyle="#f60920";
-      ink.shadowBlur=14;ink.shadowColor="#db0008";
-      ink.fillText("THE MULTIVERSE",w/2,h*.5-size*.68);
-      ink.fillText("IS BEING INVADED",w/2,h*.5+size*.68);
+      ink.fillStyle=final?"#9affbd":"#f60920";
+      ink.shadowBlur=14;ink.shadowColor=final?"#00ef54":"#db0008";
+      ink.fillText(final?"DOOM HAS INVADED":"THE MULTIVERSE",w/2,h*.5-size*.68);
+      ink.fillText(final?"THE MULTIVERSE":"IS BEING INVADED",w/2,h*.5+size*.68);
       screen.setAttribute("role","img");
-      screen.setAttribute("aria-label","The multiverse is being invaded");
+      screen.setAttribute("aria-label",final?"Doom has invaded the multiverse":"The multiverse is being invaded");
       screen.removeAttribute("aria-hidden");
     }
-    const force=still?0:.012+.96*(1-unit(t/1.65))+.16*Math.pow(Math.max(0,Math.cos(t*2.6)),30);
+    const force=still || t>=2?0:.012+.96*(1-unit(t/1.65))+.16*Math.pow(Math.max(0,Math.cos(t*2.6)),30);
     for(let y=0;y<h;) {
       const height=Math.min(h-y,4+Math.floor(Math.random()*h*.042));
       const shift=(Math.random()-.5)*w*force*.35;
       ctx.drawImage(plate,0,y,w,height,shift,y,w,height);
       y+=height;
     }
-    if(!still) {
+    if(force) {
       ctx.fillStyle="#000a";
       for(let i=0;i<65;i++)ctx.fillRect(Math.random()*w,Math.random()*h,w*.17,1+force*6);
     }
   }
-  let last="";
+  function endCard(t) {
+    ctx.fillStyle="#000";
+    ctx.fillRect(0,0,w,h);
+    warning(t,true);
+  }
   addEventListener("resize",()=>{
-    if(last && document.body.classList.contains("revealed")) {
-      tree(3);
-      apparition((performance.now()-attack)/1000);
-      last=w+":"+h;
-    }
+    if(warning.final) endCard(2);
   });
   function play(now) {
     if(growing) {
@@ -173,17 +186,18 @@ const sequence = (() => {
         ctx.fillRect(0,0,w,h);
         warning(t);
       } else {
-        // Reuse the opening tree as a backdrop. Repaint only on resize.
-        if(last!==w+":"+h) {
+        if(!sequence.offline) {
           document.body.classList.add("revealed");
           scene.hidden=true;
           sequence.offline=true;
           screen.setAttribute("aria-hidden","true");
-          tree(3);
-          last=w+":"+h;
         }
-        apparition(t-2.2);
-        if(t>=6.2) return;
+        if(t<6.4) apparition(t-2.2);
+        else {
+          art.hidden=true;
+          endCard(t-6.4);
+          if(t>=8.4 || still) return;
+        }
       }
     }
     treeFrame = requestAnimationFrame(play);
