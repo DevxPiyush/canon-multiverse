@@ -8,7 +8,7 @@ const sequence = (() => {
   const ctx = screen.getContext("2d");
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const unit = n => Math.max(0,Math.min(1,n));
-  let w,h, start, attack = null, growing = true, queued = false;
+  let w,h, start, attack = null, growing = true, counting = false;
   let seed = 834;
   const random = () => (seed = seed*16807 % 2147483647)/2147483647;
   const branches = [];
@@ -89,29 +89,32 @@ const sequence = (() => {
     screen.hidden=true;
     screen.style.opacity="";
     scene.style.transform="";
-    if(queued) setTimeout(invade,750);
+
   }
   function invade() {
     if(attack!==null) return;
     attack=performance.now();
+    screen.style.opacity="1";
     document.body.classList.add("invaded");
     screen.hidden=false;
     requestAnimationFrame(play);
   }
   function apparition(t) {
     art.hidden=false;
-    const force=still?0:Math.max(.1,1-unit(t/.7),unit((t-1.85)/1.25));
-    const collapse=still?0:unit((t-3.05)/.38)**2;
-    art.style.opacity=unit(t/.26);
-    art.style.transform='scaleY('+(1-collapse)+')';
-    figure.style.scale=still?"1":String(.86+t*.103);
-    const frame=Math.floor(t*18);
+    const progress=unit(t/3.2);
+    const zoom=still?1:.84+.20*(1-Math.cos(progress*Math.PI))/2;
+    const force=still?0:(.06+.94*progress**2)*(1-unit((t-3.65)/.35));
+    art.style.opacity=.18+.82*unit(t/2.65);
+    figure.style.transform="translate(-50%,-50%) scale("+zoom+")";
+    screen.style.transform="scale("+(zoom/.84)+")";
+    screen.style.opacity=.92-.28*progress;
+    const frame=Math.floor(Math.min(t,4)*18);
     if(frame===apparition.frame) return;
     apparition.frame=frame;
     const offset=(Math.random()-.5)*force*5;
     let dx=0;
     for(let i=0;i<rows.length;i++){
-      if(i%5===0) dx=Math.random()<.38 ? (Math.random()-.5)*force*37 : offset;
+      if(i%5===0) dx=Math.random()<.38 ? (Math.random()-.5)*force*22 : offset;
       rows[i].style.translate=(dx+(Math.random()-.5)*force*2)+"% 0";
     }
   }
@@ -123,14 +126,14 @@ const sequence = (() => {
       warning.ready=true;
       plate.width=w;plate.height=h;
       ink.textAlign="center";ink.textBaseline="middle";
-      const size=Math.min(w*.064,h*.115);
+      const size=Math.min(w*.058,h*.115);
       ink.font="900 "+size+"px monospace";
-      ink.fillStyle="#c5ffd2";
-      ink.shadowBlur=14;ink.shadowColor="#00f764";
-      ink.fillText("DOOM HAS INVADED",w/2,h*.5-size*.68);
-      ink.fillText("THE MULTIVERSE",w/2,h*.5+size*.68);
+      ink.fillStyle="#f60920";
+      ink.shadowBlur=14;ink.shadowColor="#db0008";
+      ink.fillText("THE MULTIVERSE",w/2,h*.5-size*.68);
+      ink.fillText("IS BEING INVADED",w/2,h*.5+size*.68);
       screen.setAttribute("role","img");
-      screen.setAttribute("aria-label","Doom has invaded the multiverse");
+      screen.setAttribute("aria-label","The multiverse is being invaded");
       screen.removeAttribute("aria-hidden");
     }
     const force=still?0:.012+.96*(1-unit(t/1.65))+.16*Math.pow(Math.max(0,Math.cos(t*2.6)),30);
@@ -145,7 +148,14 @@ const sequence = (() => {
       for(let i=0;i<65;i++)ctx.fillRect(Math.random()*w,Math.random()*h,w*.17,1+force*6);
     }
   }
-  let last=0;
+  let last="";
+  addEventListener("resize",()=>{
+    if(last && document.body.classList.contains("revealed")) {
+      tree(3);
+      apparition((performance.now()-attack)/1000);
+      last=w+":"+h;
+    }
+  });
   function play(now) {
     if(growing) {
       start ??= now;
@@ -155,45 +165,42 @@ const sequence = (() => {
     } else {
       if(attack===null) return;
       const t=(now-attack)/1000;
-      if(t>8 && still && warning.ready && plate.width===w && plate.height===h) {requestAnimationFrame(play);return;}
-      if(t>6 && now-last<65) {requestAnimationFrame(play);return;}
-      last=now;
-      ctx.clearRect(0,0,w,h);
-      sequence.green=unit(t/.58);
-      sequence.glitch=still?0:Math.max(.09,unit(t/1.35)*unit((2.7-t)/1.1),unit((t-3.2)/1.55));
-      if(t>=1.55 && t<4.98) apparition(t-1.55);
-      if(t>=4.6) {
-        ctx.fillStyle="#000";
-        if(t<4.98 && !still) {
-          const cut=h*.5*unit((t-4.6)/.38)**2;
-          ctx.fillRect(0,0,w,cut);ctx.fillRect(0,h-cut,w,cut);
-        } else {
-          art.hidden=true;
+      if(t<2.2) {
+        ctx.clearRect(0,0,w,h);
+        sequence.blood=unit(t/.28);
+        sequence.glitch=still?0:.12+.8*(1-unit(t/1.35));
+        ctx.fillStyle="#0d0005bb";
+        ctx.fillRect(0,0,w,h);
+        warning(t);
+      } else {
+        // Reuse the opening tree as a backdrop. Repaint only on resize.
+        if(last!==w+":"+h) {
+          document.body.classList.add("revealed");
           scene.hidden=true;
           sequence.offline=true;
-          ctx.fillRect(0,0,w,h);
-          if(t>=5.95) warning(t-5.95);
+          screen.setAttribute("aria-hidden","true");
+          tree(3);
+          last=w+":"+h;
         }
-      }
-      if(!still && (t<4.98 || t>5.95)) {
-        const amount=t<4.98?sequence.glitch:1-unit((t-5.95)/1.8);
-        for(let i=0;i<110*amount;i++){
-          ctx.fillStyle=i%3?"#18ff733b":"#00160888";
-          ctx.fillRect(Math.random()*w,Math.random()*h,Math.random()*w*.46,1+Math.random()*4);
-        }
+        apparition(t-2.2);
+        if(t>=6.2) return;
       }
     }
     treeFrame = requestAnimationFrame(play);
   }
   let treeFrame = requestAnimationFrame(play);
   return {
-    green:0,glitch:0,offline:false,
+    blood:0,glitch:0,offline:false,
     get exploring(){return !growing && attack===null;},
     skipTree:finishTree,
     scroll(){
-      if(growing){queued=true;return false;}
+      if(growing) return false;
       if(attack!==null)return false;
-      invade();return true;
+      if(!counting) {
+        counting=true;
+        setTimeout(invade,5000);
+      }
+      return true;
     }
   };
 })();
