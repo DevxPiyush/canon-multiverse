@@ -101,14 +101,14 @@ const sequence = (() => {
   }
   function apparition(t) {
     art.hidden=false;
-    const progress=unit(t/3.2);
-    const zoom=still?1:.84+.20*(1-Math.cos(progress*Math.PI))/2;
+    const progress=unit((t-.35)/3.2);
+    const zoom=still?1:.84+.26*(1-Math.cos(progress*Math.PI))/2;
     const frame=Math.floor(t*24);
     if(frame===apparition.frame) return;
     apparition.frame=frame;
     const burst=frame%13<4 || t>3.55;
-    const force=still?0:burst?1:.38+.34*progress;
-    figure.style.transform="translate(-50%,-50%) scale("+zoom+")";
+    const force=still?0:burst?1:.45+.42*progress;
+    figure.style.setProperty("--zoom",zoom);
     ctx.clearRect(0,0,w,h);
     // Tear bands of the actual portrait independently of the CRT noise.
     for(let i=0;i<rows.length;) {

@@ -44,9 +44,10 @@
             background:radial-gradient(ellipse,#043c1a, #001108 52%,#000 85%);
         }
         #apparition .doom {
-            position:absolute; left:50%; top:50%;
+            position:absolute; left:50%; bottom:-2px;
             width:min(92vw,119vh);
-            transform:translate(-50%,-50%);
+            transform-origin:center bottom;
+            transform:translateX(-50%) scale(var(--zoom,1));
             filter:drop-shadow(0 0 14px #00ff6555);
         }
         #apparition::after {
@@ -238,7 +239,7 @@
 </div>
     </div>
     <canvas id="cinema" aria-hidden="true"></canvas>
-    <script src="sequence.js?v=invasion-4"></script>
+    <script src="sequence.js?v=invasion-5"></script>
     <script src="app.js?v=invasion-2"></script>
 </body>
 </html>
