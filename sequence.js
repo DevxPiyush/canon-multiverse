@@ -94,6 +94,7 @@ const sequence = (() => {
   function invade() {
     if(attack!==null) return;
     attack=performance.now();
+    window.dispatchEvent(new Event("invasion"));
     screen.style.opacity="1";
     document.body.classList.add("invaded");
     screen.hidden=false;
@@ -134,19 +135,26 @@ const sequence = (() => {
   // Slice the lettering into displaced scan lines, with recurring bursts on the final card.
   const plate=document.createElement("canvas");
   const ink=plate.getContext("2d");
-  function warning(t,final=false) {
-    if(plate.width!==w || plate.height!==h || warning.final!==final) {
-      warning.final=final;
+  const messages = {
+    collision:["REALITIES","ARE COLLIDING"],
+    collapse:["THE MULTIVERSE","HAS COLLAPSED"],
+    reveal:["IT’S DOOM","WHO DID IT"]
+  };
+  function warning(t,card="collision") {
+    const final=card!=="collision";
+    if(plate.width!==w || plate.height!==h || warning.card!==card) {
+      warning.card=card;
+      const lines=messages[card];
       plate.width=w;plate.height=h;
       ink.textAlign="center";ink.textBaseline="middle";
       const size=Math.min(w*.058,h*.115);
       ink.font="900 "+size+"px monospace";
-      ink.fillStyle=final?"#9affbd":"#f60920";
-      ink.shadowBlur=14;ink.shadowColor=final?"#00ef54":"#db0008";
-      ink.fillText(final?"DOOM HAS INVADED":"THE MULTIVERSE",w/2,h*.5-size*.68);
-      ink.fillText(final?"THE MULTIVERSE":"IS BEING INVADED",w/2,h*.5+size*.68);
+      ink.fillStyle=final?"#baffcf":"#71ff96";
+      ink.shadowBlur=Math.min(32,size*.4);ink.shadowColor="#00ff54";
+      ink.fillText(lines[0],w/2,h*.5-size*.68);
+      ink.fillText(lines[1],w/2,h*.5+size*.68);
       screen.setAttribute("role","img");
-      screen.setAttribute("aria-label",final?"Doom has invaded the multiverse":"The multiverse is being invaded");
+      screen.setAttribute("aria-label",lines.join(" "));
       screen.removeAttribute("aria-hidden");
     }
     const burst=Math.max(0,Math.cos(t*3.7+Math.sin(t*2)))**12;
@@ -168,13 +176,23 @@ const sequence = (() => {
     }
   }
   function endCard(t) {
-    ctx.fillStyle="#000";
+    const glow=ctx.createRadialGradient(w/2,h/2,0,w/2,h/2,Math.min(w*.65,h*.85));
+    glow.addColorStop(0,"#00411b");
+    glow.addColorStop(1,"#000402");
+    ctx.fillStyle=glow;
     ctx.fillRect(0,0,w,h);
-    warning(t,true);
+    if(t<3) warning(t,"collapse");
+    else warning(t-3,"reveal");
   }
-  addEventListener("resize",()=>{
-    if(warning.final) endCard(2);
-  });
+  const closing=document.getElementById("closing");
+  function blackout() {
+    screen.hidden=true;
+    closing.hidden=false;
+    document.getElementById("sound").blur();
+    setTimeout(()=>{
+      closing.textContent="God Emperor Doom will return in Secret Wars";
+    },1000);
+  }
   function play(now) {
     if(growing) {
       start ??= now;
@@ -186,9 +204,9 @@ const sequence = (() => {
       const t=(now-attack)/1000;
       if(t<2.2) {
         ctx.clearRect(0,0,w,h);
-        sequence.blood=unit(t/.28);
+        sequence.collision=unit(t/.28);
         sequence.glitch=still?0:.12+.8*(1-unit(t/1.35));
-        ctx.fillStyle="#0d0005bb";
+        ctx.fillStyle="#00130788";
         ctx.fillRect(0,0,w,h);
         warning(t);
       } else {
@@ -201,12 +219,14 @@ const sequence = (() => {
         if(t<6.4) apparition(t-2.2);
         else {
           art.hidden=true;
-          const frame=Math.floor((t-6.4)*18);
+          const elapsed=t-6.4;
+          if(elapsed>=5.5) return blackout();
+          const frame=Math.floor(elapsed*18);
           if(frame!==endCard.frame) {
             endCard.frame=frame;
             endCard(t-6.4);
           }
-          if(still) return;
+
         }
       }
     }
@@ -214,7 +234,7 @@ const sequence = (() => {
   }
   let treeFrame = requestAnimationFrame(play);
   return {
-    blood:0,glitch:0,offline:false,
+    collision:0,glitch:0,offline:false,
     get exploring(){return !growing && attack===null;},
     skipTree:finishTree,
     scroll(){

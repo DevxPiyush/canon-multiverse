@@ -7,6 +7,15 @@
     <meta name="theme-color" content="#07091f">
     <title>Canon Web</title>
     <style>
+        #closing {
+            position:fixed; inset:0; z-index:4; display:grid; place-items:center;
+            background:black; color:white; padding:6vw; text-align:center;
+            font:400 clamp(18px,2.2vw,44px)/1.4 Arial,sans-serif;
+            text-wrap:balance;
+        }
+        #closing:not([hidden]) ~ #sound:not(:focus-visible) {opacity:0; pointer-events:none}
+        #sound {position:fixed; z-index:5; right:max(16px,env(safe-area-inset-right)); bottom:max(16px,env(safe-area-inset-bottom)); background:#07091fb3; border:1px solid #ffffff45; border-radius:24px; color:white; padding:14px 18px; cursor:pointer; font:11px monospace; text-transform:uppercase; letter-spacing:.12em}
+        #sound:hover, #sound[aria-pressed=true] {border-color:currentColor; color:#ffac90}
         html,
         body {
             width: 100%;
@@ -54,7 +63,7 @@
             content:""; position:absolute; inset:0;
             background:repeating-linear-gradient(transparent 0 2px,#00170860 2px 4px);
         }
-        .invaded #scene.fallback {filter:grayscale(1) sepia(1) hue-rotate(315deg) saturate(6)}
+        .invaded #scene.fallback {filter:grayscale(1) sepia(1) hue-rotate(85deg) saturate(6)}
         #apparition .doom i {
             filter:grayscale(1) sepia(1) saturate(5) hue-rotate(82deg) contrast(1.25);
         }
@@ -72,6 +81,12 @@
     <link rel="stylesheet" href="doom%20artwork/doctor-doom.css">
 </head>
 <body>
+    <div id="closing" hidden aria-live="polite"></div>
+    <button id="sound" type="button" aria-label="Ambient sound" aria-pressed="false">Sound off</button>
+    <audio id="ambience" src="web.mp3" preload="auto" loop></audio>
+    <audio id="glitch" src="glitch.mp3?v=2" preload="auto"></audio>
+    <audio id="song" src="all-caps-mf-doom-avengers-doomsday-soundtrack_yWZRFeCE.mp3" loop preload="auto"></audio>
+    <script src="sound.js?v=loop-2"></script>
     <canvas id="scene" tabindex="0" aria-label="Drag, swipe or scroll through the multiverse."></canvas>
     <div id="apparition" hidden>
 <div class="doom" role="img" aria-label="Doctor Doom">
@@ -239,7 +254,7 @@
 </div>
     </div>
     <canvas id="cinema" aria-hidden="true"></canvas>
-    <script src="sequence.js?v=invasion-6"></script>
-    <script src="app.js?v=invasion-2"></script>
+    <script src="sequence.js?v=ending-2"></script>
+    <script src="app.js?v=collision-1"></script>
 </body>
 </html>

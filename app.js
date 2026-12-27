@@ -1835,7 +1835,7 @@ if (!gl) {
  }
  void main(){vec4 s=readCol(vUV)*.227027;s+=(readCol(vUV+uStep*1.384615)+readCol(vUV-uStep*1.384615))*.316216;s+=(readCol(vUV+uStep*3.230769)+readCol(vUV-uStep*3.230769))*.07027;outColor=s;}`;
     const finalFrag = `#version 300 es
- precision highp float;in vec2 vUV;uniform sampler2D uTex,uBloom;uniform float uTime,uFade,uGlitch,uBlood;out vec4 outColor;float hash(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+ precision highp float;in vec2 vUV;uniform sampler2D uTex,uBloom;uniform float uTime,uFade,uGlitch,uCollision;out vec4 outColor;float hash(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
  void main(){vec2 uv=vUV;
  float frame=floor(uTime*17.);
  float band=hash(vec2(floor(uv.y*32.),frame));
@@ -1846,13 +1846,13 @@ if (!gl) {
  vec2 edge=uv-.5;float r=length(edge);
  vec2 shift=edge*pow(r,1.4)*.0003+vec2(.026*uGlitch,0.);
  vec3 c=vec3(texture(uTex,uv+shift).r,texture(uTex,uv).g,texture(uTex,uv-shift).b);vec3 bloom=texture(uBloom,uv).rgb;c+=bloom*.49;
- float lum=dot(c,vec3(.2126,.7152,.0722));vec3 shadows=vec3(.013,.007,.055)*(1.-smoothstep(.04,.32,lum));vec3 highlights=vec3(.012,.006,.003)*smoothstep(.40,.98,lum);c=c*vec3(.99,.99,1.015)+shadows+highlights;c=mix(vec3(lum),c,1.09);c=c/(1.+max(c-vec3(.8),vec3(0.))*.24);float vig=1.-.17*pow(length(edge*1.43),1.8);c*=vig;c+=vec3(.008,.006,.01)*(hash(gl_FragCoord.xy+floor(uTime*22.))-.5);c=pow(max(c,0.),vec3(.98,.99,1.0));if(uBlood>0.){
+ float lum=dot(c,vec3(.2126,.7152,.0722));vec3 shadows=vec3(.013,.007,.055)*(1.-smoothstep(.04,.32,lum));vec3 highlights=vec3(.012,.006,.003)*smoothstep(.40,.98,lum);c=c*vec3(.99,.99,1.015)+shadows+highlights;c=mix(vec3(lum),c,1.09);c=c/(1.+max(c-vec3(.8),vec3(0.))*.24);float vig=1.-.17*pow(length(edge*1.43),1.8);c*=vig;c+=vec3(.008,.006,.01)*(hash(gl_FragCoord.xy+floor(uTime*22.))-.5);c=pow(max(c,0.),vec3(.98,.99,1.0));if(uCollision>0.){
    float level=dot(c,vec3(.42,.46,.12));
    float noise=hash(floor(gl_FragCoord.xy/vec2(4.,2.))+frame);
-   vec3 blood=vec3(.055,.001,.005)+vec3(1.45,.045,.095)*level;
-   blood+=vec3(.55,.01,.035)*uGlitch*(noise*.42+step(.88,stripe)*.58);
-   blood*=.92+.08*sin(gl_FragCoord.y*2.);
-   c=mix(c,blood,uBlood);
+   vec3 collision=vec3(.001,.055,.015)+vec3(.12,1.95,.49)*level;
+   collision+=vec3(.04,.85,.24)*uGlitch*(noise*.42+step(.88,stripe)*.58);
+   collision*=.92+.08*sin(gl_FragCoord.y*2.);
+   c=mix(c,collision,uCollision);
  }
  outColor=vec4(mix(c,vec3(.055,.012,.094),uFade),1.);}`;
 
@@ -2324,7 +2324,7 @@ if (!gl) {
       tex(combine, "uBloom", bloom2.tex, 1);
       uf(combine, "uTime", t);
       uf(combine, "uFade", fade);
-      uf(combine, "uBlood", sequence.blood);
+      uf(combine, "uCollision", sequence.collision);
       uf(combine, "uGlitch", sequence.glitch);
       fullscreen(combine);
       requestAnimationFrame(render);
